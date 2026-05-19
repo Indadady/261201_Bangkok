@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <!-- 🚨 Google Analytics (GA4) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-JLH9GD9SVR"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-JLH9GD9SVR');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[투어메이커] 방콕/파타야 5일 (KE) 단독투어 스마트가이드북</title>
+    
+    <!-- SEO & Open Graph -->
+    <meta name="description" content="투어메이커(이재명 대표님) 방콕/파타야 5일 단독 투어 스마트 가이드북">
+    <meta property="og:title" content="[초대장] 방콕/파타야 5일 프리미엄 단독투어">
+    <meta property="og:description" content="투어메이커 고객님을 위한 4박 5일 맞춤형 스마트 가이드북입니다. 상세 일정과 현지 정보를 확인하세요!">
+    <!-- 썸네일 이미지 교체 (안정적인 Unsplash 이미지) -->
+    <meta property="og:image" content="https://images.unsplash.com/photo-1549488344-c78ab5a8e6e5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Leaflet CSS (Map) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Nanum+Myeongjo:wght@700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        .hero-bg { 
+            /* 메인 화면 배경 이미지 교체 (방콕의 상징 왓 아룬 및 짜오프라야 강 야경) */
+            background: linear-gradient(rgba(0, 30, 60, 0.4), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1583491470869-2a9db435a26c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80'); 
+            background-size: cover; background-position: center; background-attachment: fixed;
+        }
+        @media (max-width: 768px){ .hero-bg { background-attachment: scroll; } }
+        #map { height: 500px; width: 100%; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); z-index: 10; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        
+        /* Map Animations */
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            80% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .leaflet-tooltip { font-weight: bold; font-family: 'Noto Sans KR', sans-serif; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border: none; }
+        
+        /* Common Animations */
+        .animate-fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        section { scroll-margin-top: 80px; }
+        
+        /* Timeline */
+        .timeline-dot { position: absolute; left: -25px; top: 4px; width: 16px; height: 16px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 2px var(--tw-ring-color); background-color: var(--tw-bg-color); }
+
+        /* Widget Scroller */
+        .weather-scroll { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 1rem; gap: 1rem; }
+        .weather-item { scroll-snap-align: start; min-width: 120px; }
+
+        /* Custom Scrollbar for PC */
+        .custom-scrollbar::-webkit-scrollbar { height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f8fafc; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* 🖨️ Print Styles (투어메이커 표준 A4 양식 - 결재서류용) */
+        @media print {
+            @page { size: A4 portrait; margin: 12mm 10mm; } 
+            body { background-color: #ffffff !important; font-size: 10pt; color: #1e293b !important; }
+            a[href]:after { content: none !important; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            
+            .print-hidden, .print\:hidden { display: none !important; }
+            #print-area { display: block !important; width: 100%; color: #1e293b; font-family: 'Noto Sans KR', sans-serif; }
+            
+            .print-page-container { width: 100%; margin: 0; padding: 0; }
+            
+            .print-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #004098; padding-bottom: 8px; margin-bottom: 15px; }
+            .print-header .logo img { height: 32px; object-fit: contain; }
+            .print-header .doc-info { text-align: right; font-size: 11px; color: #475569; }
+            
+            .print-title-section { text-align: center; margin-bottom: 15px; }
+            .print-title-section h1 { font-size: 20px; font-weight: 700; color: #0f172a; letter-spacing: -0.5px; margin:0;}
+            
+            .print-overview-slim { display: flex; flex-direction: column; gap: 6px; background-color: #f8fafc; border: 1px solid #94a3b8; border-radius: 6px; padding: 10px 14px; margin-bottom: 15px; font-size: 12.5px; }
+            .print-overview-row { display: flex; gap: 24px; }
+            .print-overview-item { display: flex; gap: 8px; align-items: flex-start; }
+            .print-overview-slim .label { font-weight: 700; color: #004098; white-space: nowrap; flex-shrink: 0; }
+            
+            /* 테이블 열 비율 고정 (11%, 75%, 14%) 및 공백 최소화 */
+            .print-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; font-size: 12px; table-layout: fixed; border: 2px solid #1e293b; }
+            .print-table th, .print-table td { border: 1px solid #1e293b; padding: 6px 8px; vertical-align: top; page-break-inside: avoid; word-break: keep-all; }
+            .print-table th { background-color: #f8fafc !important; color: #1e293b; font-weight: 700; text-align: center; font-size: 12.5px; border-bottom: 2px solid #1e293b;}
+            
+            .print-col-date { width: 11%; text-align: center; font-weight: 700; vertical-align: middle; background-color: #f8fafc; }
+            .print-col-desc { width: 75%; }
+            .print-col-meal { width: 14%; text-align: center; vertical-align: middle; }
+            
+            .print-day-divider td { border-top: 2px solid #1e293b !important; }
+            
+            .print-time-flow { margin-bottom: 4px; font-weight: 500; font-size: 12px; }
+            .print-time-tag { display: inline-block; color: #004098; font-weight: 700; margin-right: 5px; width: 38px;}
+            .print-highlight { font-weight: 700; color: #004098; }
+            
+            .print-desc-list { list-style: none; margin: 4px 0 8px 0; padding-left: 5px; font-size: 12px; }
+            .print-desc-list li { position: relative; padding-left: 12px; margin-bottom: 3px; line-height: 1.4; }
+            .print-desc-list li::before { content: '■'; font-size: 8px; position: absolute; left: 0; top: 3px; color: #004098; }
+            
+            .print-hotel-divider { border: 0; border-top: 1px dashed #94a3b8; margin: 8px 0 6px 0; }
+            .print-hotel-info { font-size: 12px; color: #0f172a; font-weight:700;}
+            
+            .print-meal-wrapper { display: flex; flex-direction: column; gap: 8px; justify-content: center; height: 100%; text-align: left; padding-left: 5px; }
+            .print-meal-simple { display: flex; align-items: flex-start; line-height: 1.3; font-size: 12px;}
+            .print-meal-simple strong { color: #004098; margin-right: 4px; width: 16px; flex-shrink: 0; }
+            .print-meal-menu { display: flex; flex-direction: column; word-break: keep-all;}
+            .print-meal-sub { font-size: 10.5px; margin-top: 2px; color: #475569; }
+            
+            .print-remarks { font-size: 11px; color: #475569; text-align: right; font-weight: 500; margin-bottom: 10px; }
+            
+            .print-footer-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; align-items: center; }
+            .print-manager-info { text-align: left; border-left: 3px solid #004098; padding-left: 10px; }
+            .print-manager-info .names { color: #0f172a; font-weight: 700; font-size: 12.5px; }
+        }
+    </style>
+</head>
+<body class="antialiased pb-20 md:pb-0 print:pb-0 print:bg-white">
+
+    <!-- Web Content (Hidden on Print) -->
+    <div class="print:hidden">
+        
+        <!-- Header -->
+        <header class="bg-white/95 backdrop-blur-md shadow-md sticky top-0 z-50 transition-all duration-300 border-b-2 border-[#004098]">
+            <nav class="container mx-auto px-4 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3 shrink-0">
+                    <a href="http://tourmaker.kr" target="_blank">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgHfgIX70O5k6Anuo0UgALIdaG9jSga9auHu3uyz0uEirylGPAJnjN_qQbvEGMUvPqUQf_g9FMNUHRxlDcUBf4vZ3Mpy4TnA9WxbmzWYK11gt2zuy_Irl4wctNFjcjLyPo0GPXV792o_J7L9guRMuDfeC1gy7USwywjYbECZgzcsHybuGRRAXAnO1eNmP8/s320/logo.png" alt="Tourmaker" class="h-8">
+                    </a>
+                    <span id="d-day-badge" class="hidden text-white text-[10px] px-2 py-0.5 rounded-full font-bold"></span>
+                </div>
+                
+                <div class="flex-1 overflow-x-auto no-scrollbar ml-4 md:ml-8">
+                    <div class="flex items-center space-x-1 md:space-x-6 whitespace-nowrap pr-4">
+                        <a href="#home" class="px-3 py-2 text-sm font-bold text-slate-600 hover:text-blue-800 rounded-lg">홈</a>
+                        <a href="#highlights" class="px-3 py-2 text-sm font-bold text-[#004098] hover:bg-blue-50 rounded-lg"><i class="fa-solid fa-star mr-1"></i>핵심포인트</a>
+                        <a href="#video" class="px-3 py-2 text-sm font-medium text-slate-600 hover:text-blue-800 rounded-lg">명소영상</a>
+                        <a href="#flight" class="px-3 py-2 text-sm font-medium text-slate-600 hover:text-blue-800 rounded-lg">항공편</a>
+                        <a href="#widgets" class="px-3 py-2 text-sm font-medium text-slate-600 hover:text-blue-800 rounded-lg">현지정보</a>
+                        <a href="#map-section" class="px-3 py-2 text-sm font-medium text-slate-600 hover:text-blue-800 rounded-lg">동선지도</a>
+                        <a href="#schedule" class="px-3 py-2 text-sm font-bold text-[#004098] hover:bg-slate-50 rounded-lg"><i class="fa-solid fa-calendar-check mr-1"></i>상세일정</a>
+                        <a href="#accommodations" class="px-3 py-2 text-sm font-bold text-emerald-700 hover:bg-emerald-50 rounded-lg"><i class="fa-solid fa-bed mr-1"></i>호텔안내</a>
+                        <a href="#check" class="px-3 py-2 text-sm font-medium text-slate-600 hover:text-blue-800 rounded-lg">준비물&메모</a>
+                    </div>
+                </div>
+                <button onclick="shareLink()" class="shrink-0 p-2 text-slate-500 hover:text-[#004098] ml-2" title="일정표 공유하기"><i class="fa-solid fa-share-nodes text-xl"></i></button>
+            </nav>
+        </header>
+
+        <!-- Hero Section -->
+        <section id="home" class="hero-bg min-h-[65vh] flex items-center justify-center text-center px-4 relative">
+            <div class="animate-fade-in-up text-white w-full max-w-4xl flex flex-col items-center z-10">
+                <span class="bg-[#004098]/90 text-white px-6 py-2 rounded-full text-sm md:text-base font-bold mb-6 inline-block border border-white/20 shadow-lg tracking-widest">
+                    <i class="fa-regular fa-paper-plane mr-2"></i>대한항공(KE) 단독 행사
+                </span>
+                <h1 class="text-3xl md:text-5xl lg:text-6xl font-bold mb-4 drop-shadow-2xl font-[Nanum Myeongjo] leading-tight">
+                    방콕/파타야 힐링 투어<br>
+                    <span class="text-blue-300 font-bold text-3xl md:text-5xl mt-2 inline-block">5일 단독투어 가이드북</span>
+                </h1>
+                <div class="bg-black/50 backdrop-blur-md inline-block px-8 py-4 rounded-3xl mt-4 border border-white/10 shadow-2xl">
+                    <p id="hero-status-text" class="text-lg md:text-xl text-slate-100 font-medium tracking-wide mb-1">
+                        노옵션/5성급 호텔/단독 요트의 프라이빗 여정
+                    </p>
+                    <p class="text-lg text-blue-300 font-bold">2026.12.01(화) ~ 12.05(토) / 3박 5일</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Highlights Section -->
+        <section id="highlights" class="py-16 bg-white -mt-8 rounded-t-3xl relative z-20 shadow-[0_-5px_20px_rgba(0,0,0,0.1)]">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <span class="text-[#004098] font-black tracking-widest text-xs uppercase">TOUR HIGHLIGHTS</span>
+                    <h2 class="text-2xl md:text-3xl font-bold text-slate-800 mt-2">투어메이커 회원님을 위한 특별한 경험</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                    <div class="bg-blue-50 p-8 rounded-3xl border border-blue-100 shadow-sm hover:shadow-lg transition-all duration-300 group text-center">
+                        <div class="w-20 h-20 mx-auto bg-white rounded-full flex items-center justify-center mb-6 shadow-md group-hover:scale-110 transition-transform text-[#004098] text-3xl">🛥️</div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-3">단독 럭셔리 요트 투어</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">우리만의 단독 요트에 탑승하여 파타야의 아름다운 바다를 누빕니다. 호핑, 스노클링, 바다낚시와 함께 열대과일과 음료가 제공됩니다.</p>
+                    </div>
+
+                    <div class="bg-amber-50 p-8 rounded-3xl border border-amber-100 shadow-sm hover:shadow-lg transition-all duration-300 group text-center">
+                        <div class="w-20 h-20 mx-auto bg-white rounded-full flex items-center justify-center mb-6 shadow-md group-hover:scale-110 transition-transform text-amber-600 text-3xl">✨</div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-3">노옵션 & 전 일정 5성급</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">부담스러운 옵션 관광은 일체 배제(노옵션)하였으며, 방콕과 파타야에서 모두 편안하고 고급스러운 5성급 특급 호텔에서 머무십니다.</p>
+                    </div>
+
+                    <div class="bg-emerald-50 p-8 rounded-3xl border border-emerald-100 shadow-sm hover:shadow-lg transition-all duration-300 group text-center">
+                        <div class="w-20 h-20 mx-auto bg-white rounded-full flex items-center justify-center mb-6 shadow-md group-hover:scale-110 transition-transform text-emerald-600 text-3xl">💆‍♀️</div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-3">타이 마사지 & 디너크루즈</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">여행의 피로를 완벽히 풀어줄 전통 타이 마사지가 총 2회(4시간) 제공되며, 짜오프라야 강에서 화려한 야경과 함께 선상 디너크루즈를 즐깁니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Video Curation -->
+        <section id="video" class="py-16 bg-slate-900 border-t border-slate-800">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12 text-white">
+                    <span class="inline-block bg-white/20 text-white text-xs px-3 py-1 rounded-full font-bold mb-3 border border-white/30">DESTINATION INFO</span>
+                    <h2 class="text-3xl font-bold">🎬 한눈에 보는 여행지</h2>
+                    <p class="text-slate-400 text-sm mt-3">동남아 최고의 여행지 방콕과 파타야의 매력을 영상으로 미리 만나보세요.</p>
+                </div>
+                
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-slate-800 rounded-3xl overflow-hidden border border-slate-700 shadow-xl flex flex-col">
+                        <div class="aspect-video relative bg-black">
+                            <iframe class="w-full h-full absolute top-0 left-0" src="https://www.youtube.com/embed/s3y_W-A0Akw?controls=1" title="Bangkok Pattaya Tour" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                        <div class="p-6 md:p-8 flex flex-col text-center">
+                            <h3 class="text-2xl font-bold text-blue-400 mb-4">🇹🇭 이국적 매력의 도시, 방콕 & 파타야</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed">찬란한 황금빛 왕궁부터 에메랄드빛 파타야 바다, 트렌디한 야경과 식도락까지. 다채로운 매력이 공존하는 태국에서의 특별한 일정을 미리 감상해 보세요.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Flight Information -->
+        <section id="flight" class="py-12 bg-slate-50 border-t border-slate-200">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-8">
+                    <span class="text-slate-500 font-black tracking-widest text-xs uppercase">FLIGHT SCHEDULE</span>
+                    <h2 class="text-3xl font-bold text-slate-800 mt-2">항공편 안내</h2>
+                    <p class="text-slate-500 text-sm mt-2">대한항공(KE) 정규편을 이용한 편안한 비행 일정입니다.</p>
+                </div>
+                <div class="max-w-4xl mx-auto mb-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-md p-6">
+                        <div class="flex flex-col md:flex-row gap-6 justify-center items-center">
+                            <div class="bg-[#f0f4ff] border border-blue-100 rounded-xl p-5 w-full md:w-1/2 text-center relative overflow-hidden">
+                                <span class="text-xs bg-[#004098] text-white px-3 py-1 rounded-full font-bold mb-3 inline-block">출국 12.1(화)</span>
+                                <p class="font-black text-xl text-slate-800 mb-1">대한항공 KE657</p>
+                                <p class="text-slate-600 font-medium text-lg">인천 09:15 <i class="fa-solid fa-plane-departure text-blue-400 mx-2"></i> 방콕 13:25</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 w-full md:w-1/2 text-center relative overflow-hidden">
+                                <span class="text-xs bg-slate-600 text-white px-3 py-1 rounded-full font-bold mb-3 inline-block">귀국 12.4(금) ~ 12.5(토)</span>
+                                <p class="font-black text-xl text-slate-800 mb-1">대한항공 KE652</p>
+                                <p class="text-slate-600 font-medium text-lg">방콕 23:15 <i class="fa-solid fa-plane-arrival text-slate-400 mx-2"></i> 인천 06:35(+1)</p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-center text-slate-400 mt-4">* 현지 도착 시간은 태국 현지 시간 기준이며, 항공사 사정에 의해 다소 변동될 수 있습니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 🌍 Overseas Widgets Section -->
+        <section id="widgets" class="py-16 bg-white border-t border-slate-200 overflow-hidden">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-10">
+                    <span class="text-[#004098] font-black tracking-widest text-xs uppercase">LOCAL INFO</span>
+                    <h2 class="text-3xl font-bold text-slate-800 mt-2">출국 전 필수 현지 정보</h2>
+                    <p class="text-sm text-slate-500 mt-2">여행 전 날씨와 환율 등 태국 현지 정보를 미리 체크하세요!</p>
+                </div>
+
+                <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    <!-- 1. 날씨 & 옷차림 위젯 -->
+                    <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col lg:col-span-2">
+                        <h3 class="font-bold text-xl text-slate-800 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-cloud-sun text-blue-500"></i> 핵심 지역 7일 예보 비교
+                        </h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4 flex-1">
+                            <div class="bg-white p-5 rounded-2xl border border-blue-100 shadow-sm flex flex-col">
+                                <h4 class="font-bold text-blue-700 text-md mb-3 flex items-center gap-2">
+                                    🌆 방콕 (Bangkok) <span class="text-xs font-normal text-slate-400 border border-slate-200 px-2 py-0.5 rounded-full">도심</span>
+                                </h4>
+                                <div id="weather-bkk" class="flex overflow-x-auto lg:grid lg:grid-cols-7 pb-2 gap-2 custom-scrollbar">
+                                    <div class="flex items-center justify-center w-full h-24 text-slate-400 text-sm">날씨 정보를 불러오는 중...</div>
+                                </div>
+                            </div>
+                            <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm flex flex-col">
+                                <h4 class="font-bold text-emerald-700 text-md mb-3 flex items-center gap-2">
+                                    🏖️ 파타야 (Pattaya) <span class="text-xs font-normal text-slate-400 border border-slate-200 px-2 py-0.5 rounded-full">해양 기후</span>
+                                </h4>
+                                <div id="weather-pty" class="flex overflow-x-auto lg:grid lg:grid-cols-7 pb-2 gap-2 custom-scrollbar">
+                                    <div class="flex items-center justify-center w-full h-24 text-slate-400 text-sm">날씨 정보를 불러오는 중...</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 text-sm text-slate-600 leading-relaxed shadow-sm mt-auto">
+                            <p class="font-bold text-[#004098] mb-1"><i class="fa-solid fa-shirt mr-1"></i> 현지기후/실내에어컨 반영 맞춤 옷차림</p>
+                            태국은 1년 내내 더운 열대 몬순 기후입니다. <strong>여름용 반팔, 반바지 등 시원한 옷차림</strong>을 기본으로 챙겨주세요. 하지만 식당, 쇼핑몰, 전용차량 내부의 에어컨이 매우 강하므로 <strong>얇은 긴팔 가디건이나 셔츠</strong>가 필수입니다. <strong>왕궁 입장 시 민소매, 반바지, 찢어진 청바지, 슬리퍼는 절대 입장이 불가</strong>하므로 반드시 소매 있는 옷과 긴바지/긴치마를 준비하시기 바랍니다.
+                        </div>
+                    </div>
+
+                    <!-- 2. 체감환율 위젯 -->
+                    <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                        <h3 class="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-calculator text-red-500"></i> 실시간 환율 계산기 (THB ⇄ KRW)</h3>
+                        <div class="flex-1 flex flex-col justify-center items-center py-4">
+                            <div class="text-4xl font-black text-slate-800 mb-1" id="exchange-rate">-- 원</div>
+                            <div class="text-slate-500 font-medium text-sm mb-6">1 태국 바트(THB) 당</div>
+                            
+                            <div class="w-full bg-white p-5 rounded-2xl border border-red-200 shadow-sm flex flex-col gap-4">
+                                <div class="flex justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-200">
+                                    <span class="font-bold text-slate-600">바트 (THB)</span>
+                                    <input type="number" id="thb-input" value="100" class="w-24 text-right bg-transparent outline-none font-black text-xl text-slate-800" oninput="updateCalculator()">
+                                </div>
+                                <div class="flex justify-center text-slate-300"><i class="fa-solid fa-arrow-down"></i></div>
+                                <div class="flex justify-between items-center bg-red-50 p-3 rounded-lg border border-red-100">
+                                    <span class="font-bold text-red-700">원화 (KRW)</span>
+                                    <span class="font-black text-xl text-red-600" id="exchange-calc">-- 원</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 text-center mt-2">* 현찰 살 때 기준 송금 수수료 1.5%가 반영된 체감 환율입니다.</p>
+                    </div>
+
+                    <!-- 3. 현지 물가 5종 위젯 -->
+                    <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                        <h3 class="font-bold text-lg text-slate-800 mb-2 flex items-center gap-2"><i class="fa-solid fa-wallet text-amber-500"></i> 체감 물가 가이드 (5종)</h3>
+                        <p class="text-xs text-slate-500 mb-4">* 표기된 물가는 <strong>평균적인 상업지구/관광지 매장 기준</strong>입니다.</p>
+                        <div class="flex-1 space-y-3" id="price-container">
+                            <!-- JS Rendered -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Map Section -->
+        <section id="map-section" class="py-12 bg-slate-50 border-t border-slate-200">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-8">
+                    <span class="text-[#004098] font-black tracking-widest text-xs uppercase">ROUTING MAP</span>
+                    <h2 class="text-3xl font-bold text-slate-800 mt-2">현지 일자별 동선 안내</h2>
+                    <p class="text-slate-500 mt-2 text-sm">일자별 버튼을 클릭하여 방콕과 파타야 간의 이동 경로를 확인하세요.</p>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-2 mb-6 px-2">
+                    <button onclick="changeMapRoute('all')" class="map-btn active px-5 py-2 rounded-full border border-slate-300 bg-slate-800 text-white text-sm font-bold transition shadow-md">전체 여정</button>
+                    <button onclick="changeMapRoute('day1')" class="map-btn px-5 py-2 rounded-full border border-slate-300 bg-white text-slate-600 hover:bg-blue-50 text-sm font-bold transition">1일차</button>
+                    <button onclick="changeMapRoute('day2')" class="map-btn px-5 py-2 rounded-full border border-slate-300 bg-white text-slate-600 hover:bg-blue-50 text-sm font-bold transition">2일차</button>
+                    <button onclick="changeMapRoute('day3')" class="map-btn px-5 py-2 rounded-full border border-slate-300 bg-white text-slate-600 hover:bg-blue-50 text-sm font-bold transition">3일차</button>
+                    <button onclick="changeMapRoute('day4')" class="map-btn px-5 py-2 rounded-full border border-slate-300 bg-white text-slate-600 hover:bg-blue-50 text-sm font-bold transition">4/5일차</button>
+                </div>
+
+                <div class="max-w-5xl mx-auto border border-slate-200 rounded-2xl p-1 shadow-lg bg-white relative z-10">
+                    <div id="map"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 상세일정 -->
+        <section id="schedule" class="py-16 bg-white border-t border-slate-200">
+            <div class="container mx-auto px-4">
+                <div class="max-w-5xl mx-auto">
+                    <div class="text-center mb-10 relative">
+                        <span class="inline-block bg-blue-100 text-blue-800 text-xs px-3 py-1 rounded-full font-bold shadow-sm mb-3">OFFICIAL ITINERARY</span>
+                        <h2 class="text-3xl font-bold text-slate-800">일자별 상세 일정표</h2>
+                        <p class="text-sm text-slate-500 mt-2">회원님의 맞춤형 스케줄입니다. 투어 진행에 참고해 주세요.</p>
+                        
+                        <button onclick="window.print()" class="mt-6 md:mt-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold py-2.5 px-5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 mx-auto md:mx-0 active:scale-95 animate-pulse">
+                            <i class="fa-solid fa-print"></i> 일정표 인쇄하기
+                        </button>
+                    </div>
+
+                    <div class="flex overflow-x-auto no-scrollbar gap-2 mb-8 justify-start md:justify-center px-2 pb-2">
+                        <button class="tab-btn active shrink-0 px-6 py-3 rounded-2xl border-2 border-[#004098] bg-[#004098] text-white font-bold text-sm transition shadow-md" onclick="openTab(event, 'day1'); changeMapRoute('day1')">1일차 (12/1)</button>
+                        <button class="tab-btn shrink-0 px-6 py-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-500 font-bold text-sm transition hover:bg-blue-50" onclick="openTab(event, 'day2'); changeMapRoute('day2')">2일차 (12/2)</button>
+                        <button class="tab-btn shrink-0 px-6 py-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-500 font-bold text-sm transition hover:bg-blue-50" onclick="openTab(event, 'day3'); changeMapRoute('day3')">3일차 (12/3)</button>
+                        <button class="tab-btn shrink-0 px-6 py-3 rounded-2xl border-2 border-slate-200 bg-white text-slate-500 font-bold text-sm transition hover:bg-blue-50" onclick="openTab(event, 'day4'); changeMapRoute('day4')">4/5일차 (12/4~5)</button>
+                    </div>
+
+                    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+                        
+                        <!-- Day 1 -->
+                        <div id="day1" class="tab-content animate-fade-in-up p-6 md:p-10">
+                            <h3 class="font-bold text-2xl text-slate-800 mb-6 border-b pb-4"><i class="fa-solid fa-plane-arrival text-[#004098] mr-2"></i> 방콕 도착 및 명소/야경 투어</h3>
+                            <div class="relative border-l-2 border-blue-200 ml-4 pl-8 space-y-8">
+                                <div class="relative">
+                                    <div class="timeline-dot bg-blue-600 ring-blue-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">🛫 09:15 인천국제공항 출발 (KE657)</h4>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-blue-500 ring-blue-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">🛬 13:25 방콕 수완나품 국제공항 도착</h4>
+                                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">입국 수속 후 현지 가이드와 반갑게 미팅합니다. 전용차량 탑승 후 방콕 시내로 이동합니다.</p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-[#004098] ring-blue-200"></div>
+                                    <h4 class="font-bold text-xl text-[#004098]">방콕 명소 및 야시장 투어</h4>
+                                    <p class="text-slate-700 font-medium text-sm mt-2 leading-relaxed bg-blue-50 p-4 rounded-xl border border-blue-100">
+                                        • <strong>므앙보란:</strong> 태국의 고대 도시와 유명 건축물들을 재현해 놓은 거대한 테마파크 관람<br>
+                                        • <strong>아시아티크 야시장:</strong> 아름다운 차오프라야 강변을 따라 조성된 아시아 최대 규모의 야시장 관광
+                                    </p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-blue-500 ring-blue-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">💆‍♀️ <span class="text-purple-600">★특전:</span> 타이 전통 마사지 (2시간)</h4>
+                                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">장시간 비행과 여행 첫날의 피로를 덜어주는 시원한 태국 전통 마사지를 2시간 동안 여유롭게 받습니다. (※ 마사지사 매너팁 별도)</p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-slate-800 ring-slate-200"></div>
+                                    <div class="bg-slate-800 text-white p-5 rounded-2xl shadow-lg mt-2 relative overflow-hidden">
+                                        <div class="absolute right-0 bottom-0 opacity-10 text-7xl"><i class="fa-solid fa-moon"></i></div>
+                                        <h4 class="font-bold text-lg text-amber-300 mb-2"><i class="fa-solid fa-bed mr-2"></i> 방콕 호텔 투숙</h4>
+                                        <p class="text-sm text-slate-200 mb-1">▶ 석식: 현지식 OR 한식</p>
+                                        <p class="text-sm text-slate-200 mt-2">▶ <strong>숙소: 그랜드포윙 (Grand Fourwings) OR 동급 (5성급)</strong></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Day 2 -->
+                        <div id="day2" class="tab-content hidden animate-fade-in-up p-6 md:p-10">
+                            <h3 class="font-bold text-2xl text-slate-800 mb-6 border-b pb-4"><i class="fa-solid fa-landmark-dome text-amber-600 mr-2"></i> 방콕 왕궁 투어 및 파타야 이동</h3>
+                            <div class="relative border-l-2 border-amber-300 ml-4 pl-8 space-y-8">
+                                <div class="relative">
+                                    <div class="timeline-dot bg-amber-500 ring-amber-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">호텔 조식 후 방콕 핵심 명소 투어</h4>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-amber-600 ring-amber-200"></div>
+                                    <h4 class="font-bold text-xl text-amber-700">🕌 방콕 왕궁 & 에메랄드 사원</h4>
+                                    <p class="text-slate-700 font-medium text-sm mt-2 leading-relaxed bg-amber-50 p-4 rounded-xl border border-amber-200">
+                                        • 태국에서 가장 오래되고 아름다운 왕궁 관람<br>
+                                        • 태국의 국보 제1호가 안치된 성스러운 에메랄드 사원(왓 프라깨우)<br>
+                                        • 짜오프라야 강 위 수상가옥 조망 관광<br>
+                                        <span class="block mt-2 text-red-600 font-bold">※ 복장 규정 주의: 민소매, 반바지, 슬리퍼, 찢어진 청바지 절대 입장 불가 (소매 있는 옷과 긴바지/긴치마 필수 착용)</span>
+                                    </p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-amber-500 ring-amber-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">중식 (MK 수끼) 후 파타야 이동</h4>
+                                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">태국의 대표 외식 브랜드인 MK 수끼에서 샤브샤브를 즐긴 후, 휴양 도시 파타야로 전용차량을 타고 이동합니다.</p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-amber-500 ring-amber-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">🛍️ 플로팅 마켓 & 파타야 야시장</h4>
+                                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">
+                                        • <strong>플로팅 마켓 (수상시장):</strong> 인공적으로 조성된 방콕 수상시장의 축소판. 이색적인 쇼핑 체험<br>
+                                        • <strong>파타야 야시장:</strong> 활기찬 야시장 관광 및 <strong><span class="text-[#004098]">시원한 땡모반(수박주스) 1잔 특전 제공</span></strong>
+                                    </p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-slate-800 ring-slate-200"></div>
+                                    <div class="bg-slate-800 text-white p-5 rounded-2xl shadow-lg mt-2 relative overflow-hidden">
+                                        <div class="absolute right-0 bottom-0 opacity-10 text-7xl"><i class="fa-solid fa-moon"></i></div>
+                                        <h4 class="font-bold text-lg text-amber-300 mb-2">저녁 식사 및 파타야 호텔 투숙</h4>
+                                        <p class="text-sm text-slate-200 mb-1">▶ 석식: 씨푸드 특식</p>
+                                        <p class="text-sm text-slate-200 mt-2">▶ <strong>숙소: 윈덤 (Wyndham) OR 동급 (5성급)</strong></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Day 3 -->
+                        <div id="day3" class="tab-content hidden animate-fade-in-up p-6 md:p-10">
+                            <h3 class="font-bold text-2xl text-slate-800 mb-6 border-b pb-4"><i class="fa-solid fa-ship text-[#004098] mr-2"></i> 럭셔리 단독 요트 호핑 투어</h3>
+                            <div class="relative border-l-2 border-blue-200 ml-4 pl-8 space-y-8">
+                                <div class="relative">
+                                    <div class="timeline-dot bg-blue-500 ring-blue-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">호텔 조식 후 요트 선착장 이동</h4>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-[#004098] ring-blue-200"></div>
+                                    <h4 class="font-bold text-xl text-[#004098]">🛥️ 힐링 럭셔리 요트 투어 (우리만의 단독 행사)</h4>
+                                    <p class="text-slate-700 font-medium text-sm mt-2 leading-relaxed bg-blue-50 p-4 rounded-xl border border-blue-100">
+                                        파타야의 에메랄드빛 바다를 프라이빗한 요트 위에서 럭셔리하게 즐기는 시간입니다.<br><br>
+                                        • 요트 위에서 즐기는 <strong>스노클링 & 바다낚시 체험</strong><br>
+                                        • 시원한 <strong>음료, 생수 및 달콤한 열대과일 제공</strong><br>
+                                        • 파타야 바다를 조망하며 여유로운 힐링 타임
+                                    </p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-blue-500 ring-blue-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">중식 (쌈밥 정식) 및 테마파크 관광</h4>
+                                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">
+                                        • <strong>농눅 빌리지:</strong> 동양 최대의 식물원 테마파크. 트램을 타고 넓은 열대 정원을 둘러보며 동물원과 코끼리 쇼를 관람합니다.
+                                    </p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-blue-500 ring-blue-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">알카자 쇼 (Alcazar Show)</h4>
+                                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">세계 3대 쇼 중 하나로 꼽히며 파타야에서 가장 인기 있는 트랜스젠더들의 화려한 무대 공연을 관람합니다.</p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-blue-500 ring-blue-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">💆‍♀️ <span class="text-purple-600">★특전:</span> 타이 전통 마사지 (2시간)</h4>
+                                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">해양 스포츠와 투어의 피로를 녹여줄 두 번째 타이 마사지 2시간. (※ 매너팁 별도)</p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-slate-800 ring-slate-200"></div>
+                                    <div class="bg-slate-800 text-white p-5 rounded-2xl shadow-lg mt-2 relative overflow-hidden">
+                                        <div class="absolute right-0 bottom-0 opacity-10 text-7xl"><i class="fa-solid fa-moon"></i></div>
+                                        <h4 class="font-bold text-lg text-amber-300 mb-2"><i class="fa-solid fa-utensils mr-2"></i> 뷰맛집 레스토랑 식사 및 연박</h4>
+                                        <p class="text-sm text-slate-200 mb-1">▶ 석식: 파타야 핫플레이스 레스토랑 (Surf&Turf / KBG / Aroi 중 진행)</p>
+                                        <p class="text-sm text-slate-200 mt-2">▶ <strong>숙소: 윈덤 (Wyndham) OR 동급 (5성급)</strong> (연박)</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Day 4/5 -->
+                        <div id="day4" class="tab-content hidden animate-fade-in-up p-6 md:p-10">
+                            <h3 class="font-bold text-2xl text-slate-800 mb-6 border-b pb-4"><i class="fa-solid fa-champagne-glasses text-amber-600 mr-2"></i> 황금절벽사원 & 선상 디너크루즈</h3>
+                            <div class="relative border-l-2 border-amber-200 ml-4 pl-8 space-y-8">
+                                <div class="relative">
+                                    <div class="timeline-dot bg-amber-500 ring-amber-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">호텔 조식 후 체크아웃</h4>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-amber-600 ring-amber-200"></div>
+                                    <h4 class="font-bold text-xl text-amber-700">🐘 코끼리 트래킹 & 황금절벽사원</h4>
+                                    <p class="text-slate-700 font-medium text-sm mt-2 leading-relaxed bg-amber-50 p-4 rounded-xl border border-amber-100">
+                                        • <strong>코끼리 트래킹:</strong> 태국의 상징인 코끼리를 직접 타고 숲속을 거니는 이색 체험<br>
+                                        • <strong>황금절벽사원(카오치찬):</strong> 깎아지른 절벽에 거대한 황금 불상을 레이저로 새겨 넣은 압도적 스케일의 명소 관광
+                                    </p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-amber-500 ring-amber-100"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">중식 및 방콕 귀환</h4>
+                                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">
+                                        ▶ 중식: 망고비빔밥 + 돼지불고기<br>
+                                        식사 후 방콕 시내로 다시 이동합니다. 쇼핑센터 방문 일정(라텍스, 잡화)이 진행됩니다.
+                                    </p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-[#004098] ring-blue-200"></div>
+                                    <h4 class="font-bold text-xl text-[#004098]">🌉 짜오프라야 강 선상 디너 크루즈</h4>
+                                    <p class="text-slate-700 font-medium text-sm mt-2 leading-relaxed bg-blue-50 p-4 rounded-xl border border-blue-100">
+                                        태국 여행의 화려한 마무리를 장식할 하이라이트. 시원한 강바람을 맞으며, 라이브 음악과 함께 짜오프라야 강의 아름다운 방콕 야경을 감상하며 선상 뷔페 디너를 즐깁니다.
+                                    </p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-slate-800 ring-slate-200"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">공항 이동 및 23:15 수완나품 공항 출발 (KE652)</h4>
+                                    <p class="text-slate-600 text-sm mt-2">일정을 모두 마치고 공항으로 이동하여 탑승 수속을 진행합니다.</p>
+                                </div>
+                                <div class="relative">
+                                    <div class="timeline-dot bg-slate-800 ring-slate-200"></div>
+                                    <h4 class="font-bold text-lg text-slate-800">🛬 [12월 5일] 06:35 인천 국제공항 도착</h4>
+                                    <p class="text-slate-600 text-sm mt-2">수고하셨습니다. 즐거운 방콕/파타야 여행이 고객님의 일상에 활력이 되기를 바랍니다.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 🏨 Accommodation Section -->
+        <section id="accommodations" class="py-16 bg-slate-50 border-t border-slate-200 print:hidden">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <span class="text-emerald-700 font-black tracking-widest text-xs uppercase">ACCOMMODATION</span>
+                    <h2 class="text-3xl font-bold text-slate-800 mt-2">프리미엄 숙소 안내</h2>
+                    <p class="text-sm text-slate-500 mt-2">전 일정 5성급 컨디션의 고급 호텔에서 편안한 휴식을 누리세요.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+                    <!-- Bangkok Hotel -->
+                    <div class="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-lg hover:shadow-xl transition-shadow flex flex-col">
+                        <div class="h-64 overflow-hidden relative">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIqEkqKD8xp6WtoFEHw5LqIE21tN28ZHbbUz1TsmAm5GL5WuTc-ztMvpe1IPca" alt="Bangkok Hotel" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-500">
+                            <div class="absolute top-4 left-4 bg-amber-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">방콕 (1일차)</div>
+                        </div>
+                        <div class="p-6 md:p-8 flex-1 flex flex-col">
+                            <h3 class="text-xl font-bold text-slate-800 mb-4">🏨 그랜드 포윙스 컨벤션 호텔</h3>
+                            <ul class="space-y-3 text-sm text-slate-600 flex-1">
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-location-dot mt-1 text-amber-500"></i> <span><strong>위치:</strong> 수완나품 공항과 뛰어난 접근성</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-star mt-1 text-amber-500"></i> <span><strong>등급:</strong> 5성급 특급 호텔</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-hot-tub-person mt-1 text-amber-500"></i> <span><strong>특징:</strong> 대규모 컨벤션 홀 및 깔끔하고 현대적인 객실 인프라 (비즈니스 및 단체 최적화)</span></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Pattaya Hotel -->
+                    <div class="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-lg hover:shadow-xl transition-shadow flex flex-col">
+                        <div class="h-64 overflow-hidden relative">
+                            <img src="https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcRGTbWUeWJZODWsyrNBq01VFoLXlzwadJ9p4QIcPBOGShFddTb2Ax65HqKWDVtZ" alt="Pattaya Hotel" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-500">
+                            <div class="absolute top-4 left-4 bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">파타야 (2, 3일차)</div>
+                        </div>
+                        <div class="p-6 md:p-8 flex-1 flex flex-col">
+                            <h3 class="text-xl md:text-2xl font-bold text-slate-800 mb-4">🏨 윈덤 좀티엔 파타야</h3>
+                            <ul class="space-y-3 text-sm text-slate-600 flex-1">
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-location-dot mt-1 text-emerald-500"></i> <span><strong>위치:</strong> 파타야 좀티엔 해변 위치 (중심가와 분리되어 쾌적)</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-star mt-1 text-emerald-500"></i> <span><strong>등급:</strong> 5성급 럭셔리 리조트</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-spa mt-1 text-emerald-500"></i> <span><strong>특징:</strong> 대형 야외 수영장 및 모던한 우드톤 레이아웃 객실 (단체/VIP 보고용 최적화)</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 🗣️ Survival Phrases Section -->
+        <section id="survival" class="py-16 bg-[#f0f4ff] border-t border-blue-100 print:hidden">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-10">
+                    <span class="text-[#004098] font-black tracking-widest text-xs uppercase">SURVIVAL PHRASES</span>
+                    <h2 class="text-3xl font-bold text-slate-800 mt-2">원클릭 태국어 생존 회화</h2>
+                    <p class="text-slate-500 mt-2 text-sm">태국어를 몰라도 터치 한 번이면 끝! 상황에 맞는 버튼을 눌러 현지인에게 화면을 보여주세요.</p>
+                </div>
+                
+                <div class="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    <button onclick="showPhrase('🙏', '안녕하세요', 'สวัสดีครับ/ค่ะ', '싸와디 캅(남) / 카(여)')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">🙏</span><span class="font-bold text-slate-700 text-sm">인사하기</span>
+                    </button>
+                    <button onclick="showPhrase('💖', '감사합니다', 'ขอบคุณครับ/ค่ะ', '코쿤 캅(남) / 카(여)')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">💖</span><span class="font-bold text-slate-700 text-sm">감사표현</span>
+                    </button>
+                    <button onclick="showPhrase('🌿', '고수 빼주세요 (중요!)', 'ไม่ใส่ผักชี', '마이 싸이 팍치')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">🌿</span><span class="font-bold text-slate-700 text-sm">고수 빼주세요</span>
+                    </button>
+                    <button onclick="showPhrase('👍', '정말 맛있어요', 'อร่อยมาก', '아로이 막')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">👍</span><span class="font-bold text-slate-700 text-sm">맛있어요</span>
+                    </button>
+                    <button onclick="showPhrase('🍽️', '메뉴판 주세요', 'ขอเมนูหน่อย', '커 메누 노이')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">🍽️</span><span class="font-bold text-slate-700 text-sm">메뉴판 요청</span>
+                    </button>
+                    <button onclick="showPhrase('💳', '계산해 주세요', 'เก็บตังค์ด้วย', '껩 땅 두어이')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">💳</span><span class="font-bold text-slate-700 text-sm">계산요청</span>
+                    </button>
+                    <button onclick="showPhrase('💰', '이거 얼마예요?', 'เท่าไหร่ครับ/ค่ะ?', '타오라이 캅/카?')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">💰</span><span class="font-bold text-slate-700 text-sm">가격문의</span>
+                    </button>
+                    <button onclick="showPhrase('💸', '좀 깎아주세요', 'ลดหน่อยได้ไหม', '롯 노이 다이마이?')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">💸</span><span class="font-bold text-slate-700 text-sm">흥정하기</span>
+                    </button>
+                    <button onclick="showPhrase('🚽', '화장실이 어디예요?', 'ห้องน้ำอยู่ที่ไหน', '홍남 유 티나이?')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">🚽</span><span class="font-bold text-slate-700 text-sm">화장실 문의</span>
+                    </button>
+                    <button onclick="showPhrase('❄️', '에어컨 줄여주세요', 'เบาแอร์หน่อยได้ไหม', '바오 애 노이 다이마이?')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">❄️</span><span class="font-bold text-slate-700 text-sm">에어컨 조절</span>
+                    </button>
+                    <button onclick="showPhrase('🧊', '얼음 주세요', 'ขอน้ำแข็งหน่อย', '커 남켕 노이')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-blue-100 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">🧊</span><span class="font-bold text-slate-700 text-sm">얼음 요청</span>
+                    </button>
+                    <button onclick="showPhrase('🚨', '도와주세요! 긴급상황!', 'ช่วยด้วย!', '추어이 두어이!')" class="bg-white p-4 rounded-2xl shadow-sm hover:shadow-md border border-red-200 transition flex flex-col items-center gap-2">
+                        <span class="text-3xl">🚨</span><span class="font-bold text-red-600 text-sm">긴급도움</span>
+                    </button>
+                </div>
+                <p class="text-[11px] text-slate-400 text-center mt-4">* 태국어는 말하는 사람의 성별에 따라 끝맺음이 다릅니다. (남자는 '캅', 여자는 '카')</p>
+            </div>
+        </section>
+
+        <!-- Checklist & Memo Section -->
+        <section id="check" class="py-16 bg-white border-t border-slate-100">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-10">
+                    <span class="text-blue-600 font-black tracking-widest text-xs uppercase">PREPARE</span>
+                    <h2 class="text-3xl font-bold text-slate-800 mt-2">출국 전 꼼꼼 체크 & 여행 메모</h2>
+                    <p class="text-sm text-slate-500 mt-2">입력하신 메모와 체크 내역은 본 기기에 자동 저장됩니다.</p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+                    <!-- 체크리스트 -->
+                    <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200 shadow-sm">
+                        <h3 class="font-bold text-lg text-slate-800 mb-4 flex items-center gap-2"><i class="fa-solid fa-list-check text-blue-500"></i> 필수 준비물 체크리스트</h3>
+                        <div id="checklist-container" class="space-y-3 flex-1">
+                            <!-- JS Generated -->
+                        </div>
+                    </div>
+                    
+                    <!-- 여행 메모장 -->
+                    <div class="bg-amber-50 p-6 rounded-3xl border border-amber-200 shadow-sm flex flex-col">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-lg text-amber-800 flex items-center gap-2"><i class="fa-solid fa-pen-clip text-amber-600"></i> 나의 여행 메모장</h3>
+                            <button onclick="clearMemo()" class="text-[10px] bg-white border border-amber-300 text-amber-700 px-2 py-1 rounded hover:bg-amber-100 transition">내용 지우기</button>
+                        </div>
+                        <textarea id="travel-memo" class="flex-1 w-full min-h-[250px] md:min-h-[auto] bg-white p-4 rounded-xl border border-amber-300 text-slate-700 resize-none overflow-y-auto focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-inner" placeholder="가이드 미팅 장소, 구입할 쇼핑 리스트 (야돔, 망고젤리, 호랑이연고 등), 혹은 여행 중 떠오르는 영감들을 자유롭게 적어보세요."></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 🌿 ESG Dashboard -->
+        <section class="py-12 bg-[#0f342b] text-white border-t border-[#09201a] print:hidden">
+            <div class="container mx-auto px-4 text-center">
+                <span class="inline-block bg-[#164a3d] text-emerald-300 text-xs px-3 py-1 rounded-full font-bold shadow-sm mb-3 border border-[#1d604f]">
+                    <i class="fa-solid fa-leaf"></i> Eco-Friendly Tour
+                </span>
+                <h2 class="text-2xl font-bold mb-6">종이 없는 친환경 여행 실천</h2>
+                <div class="grid grid-cols-3 gap-4 max-w-3xl mx-auto mb-6">
+                    <div class="bg-[#164a3d] rounded-2xl p-4 border border-[#1d604f]">
+                        <h4 class="text-emerald-300 text-xs font-bold mb-1">종이 절감</h4>
+                        <p class="text-2xl font-black">9<span class="text-sm font-medium text-emerald-400 ml-1">장</span></p>
+                    </div>
+                    <div class="bg-[#164a3d] rounded-2xl p-4 border border-[#1d604f]">
+                        <h4 class="text-emerald-300 text-xs font-bold mb-1">탄소 배출 감소</h4>
+                        <p class="text-2xl font-black">42<span class="text-sm font-medium text-emerald-400 ml-1">g</span></p>
+                    </div>
+                    <div class="bg-[#164a3d] rounded-2xl p-4 border border-[#1d604f]">
+                        <h4 class="text-emerald-300 text-xs font-bold mb-1">물 절약</h4>
+                        <p class="text-2xl font-black">81<span class="text-sm font-medium text-emerald-400 ml-1">L</span></p>
+                    </div>
+                </div>
+                <p class="text-emerald-100 text-xs max-w-2xl mx-auto leading-relaxed">
+                    본 행사는 스마트 가이드북 도입을 통해 참여 인원(35명) 비례 약 3그루의 나무를 심는 효과를 거두었으며, 디지털 전환(DX)을 통한 공공부문 에너지 절약 실천의 모범 사례입니다.
+                </p>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-[#f8f9fa] py-12 border-t border-slate-200 text-center">
+            <div class="container mx-auto px-4">
+                <div class="mb-6">
+                    <a href="http://tourmaker.kr" target="_blank" class="inline-block border border-slate-300 rounded-xl px-6 py-3 bg-white text-slate-700 font-bold hover:bg-slate-50 transition-all shadow-sm text-sm">
+                        <i class="fa-solid fa-home mr-1"></i> 투어메이커 공식 홈페이지
+                    </a>
+                </div>
+                <p class="text-[12px] text-[#6c757d] font-normal max-w-2xl mx-auto leading-relaxed text-center">
+                    [System Powered by TOURMAKER] 본 스마트 가이드북은 **투어메이커**의 기획과 투어메이커의 트래블 테크 기술 제휴로 제작되었습니다.
+                </p>
+                <p class="text-[10px] text-[#6c757d] mt-4">&copy; 2026 Tourmaker Inc. All rights reserved.</p>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- 🖨️ Print-Only Area (A4 규격 / 투어메이커 표준 결재 서류 폼) -->
+    <div id="print-area" class="hidden print:block w-full bg-white text-black py-2">
+        <div class="print-page-container">
+            <!-- Header -->
+            <div class="print-header">
+                <div class="logo">
+                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgHfgIX70O5k6Anuo0UgALIdaG9jSga9auHu3uyz0uEirylGPAJnjN_qQbvEGMUvPqUQf_g9FMNUHRxlDcUBf4vZ3Mpy4TnA9WxbmzWYK11gt2zuy_Irl4wctNFjcjLyPo0GPXV792o_J7L9guRMuDfeC1gy7USwywjYbECZgzcsHybuGRRAXAnO1eNmP8/s320/logo.png" alt="투어메이커 로고">
+                </div>
+                <div class="doc-info">
+                    문서번호: TM-261201-BKKPTY
+                </div>
+            </div>
+
+            <!-- Title -->
+            <div class="print-title-section">
+                <h1>방콕 파타야 5일 단독투어 (KE항공)</h1>
+            </div>
+
+            <!-- Slim Overview -->
+            <div class="print-overview-slim">
+                <div class="print-overview-row">
+                    <div class="print-overview-item"><span class="label">행사기간</span> 2026. 12. 01 (화) ~ 12. 05 (토)</div>
+                    <div class="print-overview-item"><span class="label">이용항공</span> 대한항공 (KE657/KE652)</div>
+                </div>
+                <div class="print-overview-row">
+                    <div class="print-overview-item"><span class="label">행사인원</span> 34+1 FOC</div>
+                    <div class="print-overview-item"><span class="label">행사조건</span> 전일정 쇼핑 2회(라텍스/잡화), 노옵션, 5성급 호텔 숙박</div>
+                </div>
+            </div>
+
+            <!-- Itinerary Table (11% / 75% / 14%) -->
+            <table class="print-table">
+                <thead>
+                    <tr>
+                        <th class="print-col-date">일자</th>
+                        <th class="print-col-desc">상세 탐방 일정 및 동선 점검</th>
+                        <th class="print-col-meal">식사</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Day 1 -->
+                    <tr class="print-day-divider">
+                        <td class="print-col-date"><strong>1일차</strong><br>12/1 (화)</td>
+                        <td class="print-col-desc">
+                            <div class="print-time-flow"><span class="print-time-tag">09:15</span> 인천 국제공항 출발 (KE657)</div>
+                            <div class="print-time-flow"><span class="print-time-tag">13:25</span> 방콕 수완나품 공항 도착 및 가이드 미팅</div>
+                            <ul class="print-desc-list">
+                                <li>전용차량 탑승 후 방콕 시내 관광 시작</li>
+                                <li>태국의 고대도시를 재현한 <span class="print-highlight">므앙보란</span> 관람</li>
+                                <li>아시아 최대 야시장 <span class="print-highlight">아시아티크</span> 관광</li>
+                                <li><span class="print-highlight">★ 특전: 타이 전통 마사지 2시간 (매너팁 별도)</span></li>
+                                <li>석식 후 방콕 호텔 투숙 및 휴식</li>
+                            </ul>
+                            <hr class="print-hotel-divider">
+                            <div class="print-hotel-info">🏨 호텔 : 그랜드포윙 (Grand Fourwings) OR 동급 (5성급)</div>
+                        </td>
+                        <td class="print-col-meal">
+                            <div class="print-meal-wrapper">
+                                <div class="print-meal-simple"><strong>조:</strong><div class="print-meal-menu">-</div></div>
+                                <div class="print-meal-simple"><strong>중:</strong><div class="print-meal-menu">기내식</div></div>
+                                <div class="print-meal-simple"><strong>석:</strong><div class="print-meal-menu">현지식<br><span class="print-meal-sub">OR 한식</span></div></div>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Day 2 -->
+                    <tr class="print-day-divider">
+                        <td class="print-col-date"><strong>2일차</strong><br>12/2 (수)</td>
+                        <td class="print-col-desc">
+                            <div class="print-time-flow"><span class="print-time-tag">오전</span> 호텔 조식 후 방콕 명소 관광</div>
+                            <ul class="print-desc-list">
+                                <li><span class="print-highlight">방콕 왕궁, 에메랄드 사원, 수상가옥(조망)</span> 관광<br>
+                                    <span style="color:red; font-size:11px;">※ 민소매, 반바지, 슬리퍼, 찢어진 청바지 절대 입장 불가</span></li>
+                                <li>중식 후 휴양도시 파타야로 전용차량 이동</li>
+                                <li>방콕 수상시장 축소판인 파타야 <span class="print-highlight">플로팅 마켓</span> 관광</li>
+                                <li><span class="print-highlight">파타야 야시장 관광 (★땡모반 1잔 제공)</span></li>
+                            </ul>
+                            <hr class="print-hotel-divider">
+                            <div class="print-hotel-info">🏨 호텔 : 윈덤 (Wyndham) OR 동급 (5성급)</div>
+                        </td>
+                        <td class="print-col-meal">
+                            <div class="print-meal-wrapper">
+                                <div class="print-meal-simple"><strong>조:</strong><div class="print-meal-menu">호텔식</div></div>
+                                <div class="print-meal-simple"><strong>중:</strong><div class="print-meal-menu">MK수끼</div></div>
+                                <div class="print-meal-simple"><strong>석:</strong><div class="print-meal-menu">씨푸드</div></div>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Day 3 -->
+                    <tr class="print-day-divider">
+                        <td class="print-col-date"><strong>3일차</strong><br>12/3 (목)</td>
+                        <td class="print-col-desc">
+                            <div class="print-time-flow"><span class="print-time-tag">오전</span> 호텔 조식 후 선착장으로 이동</div>
+                            <ul class="print-desc-list">
+                                <li><span class="print-highlight">★ 단독 힐링 럭셔리 요트 투어:</span> 요트 호핑, 스노클링, 바다낚시 체험 (음료/생수/열대과일 제공)</li>
+                                <li>동양 최대 테마파크 <span class="print-highlight">농눅빌리지</span> 관광 (트램, 동물원, 코끼리쇼)</li>
+                                <li>파타야 인기 공연인 트랜스젠더 <span class="print-highlight">알카자 쇼</span> 관람</li>
+                                <li>파타야 핫플레이스 레스토랑에서 뷰를 보며 럭셔리 석식</li>
+                                <li><span class="print-highlight">★ 특전: 타이 전통 마사지 2시간 (매너팁 별도)</span></li>
+                            </ul>
+                            <hr class="print-hotel-divider">
+                            <div class="print-hotel-info">🏨 호텔 : 윈덤 (Wyndham) OR 동급 (연박)</div>
+                        </td>
+                        <td class="print-col-meal">
+                            <div class="print-meal-wrapper">
+                                <div class="print-meal-simple"><strong>조:</strong><div class="print-meal-menu">호텔식</div></div>
+                                <div class="print-meal-simple"><strong>중:</strong><div class="print-meal-menu">쌈밥정식</div></div>
+                                <div class="print-meal-simple"><strong>석:</strong><div class="print-meal-menu">뷰맛집<span class="print-meal-sub">레스토랑</span></div></div>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Day 4/5 -->
+                    <tr class="print-day-divider">
+                        <td class="print-col-date"><strong>4/5일차</strong><br>12/4~5</td>
+                        <td class="print-col-desc">
+                            <div class="print-time-flow"><span class="print-time-tag">오전</span> 호텔 조식 및 체크아웃, 가이드 미팅</div>
+                            <ul class="print-desc-list">
+                                <li><span class="print-highlight">코끼리 트래킹</span> 및 거대한 규모의 <span class="print-highlight">황금절벽사원</span> 관광</li>
+                                <li>중식 및 쇼핑센터(2회) 방문 후 방콕 시내로 귀환</li>
+                                <li><span class="print-highlight">★ 특전: 짜오프라야 선상 디너크루즈 (야경 감상 및 석식)</span></li>
+                                <li>모든 일정 종료 후 방콕 수완나품 공항으로 이동</li>
+                            </ul>
+                            <div class="print-time-flow" style="margin-top: 8px;"><span class="print-time-tag">23:15</span> 방콕 공항 출발 (KE652)</div>
+                            <div class="print-time-flow"><span class="print-time-tag">06:35</span> (+1) 인천 국제공항 도착 후 해산</div>
+                        </td>
+                        <td class="print-col-meal">
+                            <div class="print-meal-wrapper">
+                                <div class="print-meal-simple"><strong>조:</strong><div class="print-meal-menu">호텔식</div></div>
+                                <div class="print-meal-simple"><strong>중:</strong><div class="print-meal-menu">망고비빔밥<span class="print-meal-sub">+돼지불고기</span></div></div>
+                                <div class="print-meal-simple"><strong>석:</strong><div class="print-meal-menu">선상디너<span class="print-meal-sub">(짜오프라야)</span></div></div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="print-remarks">
+                ※ 상기 일정은 항공기 연발착 및 현지 기상 사정에 따라 다소 변경될 수 있습니다.<br>
+                ※ 전일정 쇼핑 2회(라텍스, 잡화), 노옵션 조건입니다.<br>
+                ※ 2025년 5월 1일부터 태국 입국 시, 반드시 TDAC 홈페이지를 통해 디지털 입국카드를 작성하셔야 합니다.
+            </div>
+
+            <!-- Footer -->
+            <div class="print-footer-box">
+                <div class="print-manager-info">
+                    <div class="names">담당 및 진행 : 투어메이커</div>
+                    <div style="font-size: 11px; color:#64748b; margin-top: 4px;">[System Powered by TOURMAKER]</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 생존 회화 모달 -->
+    <div id="phrase-modal" class="fixed inset-0 bg-black/90 z-[9999] hidden flex-col items-center justify-center p-6" onclick="closePhrase()">
+        <button class="absolute top-6 right-6 text-white text-4xl font-bold">&times;</button>
+        <div class="text-center space-y-6 max-w-lg w-full bg-slate-900 border border-slate-700 p-8 rounded-3xl relative" onclick="event.stopPropagation()">
+            <div id="modal-emoji" class="text-7xl mb-2"></div>
+            <div id="modal-kr" class="text-white text-xl font-bold opacity-80"></div>
+            <div class="bg-blue-600 w-12 h-1 mx-auto rounded-full my-4"></div>
+            <div id="modal-local" class="text-yellow-400 font-black text-3xl md:text-5xl leading-tight tracking-widest break-keep"></div>
+            <div id="modal-pron" class="text-blue-300 text-lg mt-2 font-medium bg-blue-900/50 inline-block px-4 py-1 rounded-full"></div>
+            <div class="mt-8 pt-6 border-t border-slate-700 text-slate-400 text-sm animate-pulse">
+                <i class="fa-solid fa-mobile-screen-button text-xl block mb-2"></i> 현지인에게 이 화면을 보여주세요
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // --- 1. D-Day 및 행사 상태 로직 ---
+        const startDate = new Date('2026-12-01T00:00:00+09:00');
+        const endDate = new Date('2026-12-05T23:59:59+09:00');
+        const now = new Date();
+        const badge = document.getElementById('d-day-badge');
+        const heroText = document.getElementById('hero-status-text');
+
+        if(now < startDate) {
+            const diff = Math.ceil((startDate - now) / (1000*60*60*24));
+            badge.textContent = `D-${diff}`;
+            badge.className = "bg-[#004098] text-white text-[10px] px-2 py-0.5 rounded-full font-bold animate-pulse";
+        } else if (now >= startDate && now <= endDate) {
+            const currentDay = Math.floor((now - startDate) / (1000*60*60*24)) + 1;
+            badge.textContent = `📍 ${currentDay}일차 진행중`;
+            badge.className = "bg-red-500 text-white text-[10px] px-2 py-0.5 rounded-full font-bold animate-pulse";
+            if(heroText) heroText.innerHTML = `현재 <strong>투어메이커 VIP 회원님</strong>의 <strong>${currentDay}일차</strong> 여정이 활기차게 진행되고 있습니다.`;
+        } else {
+            badge.textContent = "🏁 여정 종료";
+            badge.className = "bg-slate-500 text-white text-[10px] px-2 py-0.5 rounded-full font-bold";
+            if(heroText) heroText.innerHTML = "모든 여정이 종료되었습니다. 좋은 추억으로 오래 간직되길 바랍니다.";
+        }
+        badge.classList.remove('hidden');
+
+        // --- 2. 해외 위젯 ---
+        const fetchWeather = (lat, lon, containerId) => {
+            fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=Asia%2FBangkok`)
+                .then(res => res.json())
+                .then(data => {
+                    const container = document.getElementById(containerId);
+                    container.innerHTML = '';
+                    const wmoCodes = { 0:'☀️', 1:'🌤️', 2:'⛅', 3:'☁️', 45:'🌫️', 48:'🌫️', 51:'🌧️', 53:'🌧️', 55:'🌧️', 61:'🌧️', 63:'🌧️', 65:'🌧️', 80:'🌦️', 81:'🌦️', 82:'🌧️', 95:'🌩️' };
+                    
+                    data.daily.time.forEach((dateStr, idx) => {
+                        const code = data.daily.weathercode[idx];
+                        const max = Math.round(data.daily.temperature_2m_max[idx]);
+                        const min = Math.round(data.daily.temperature_2m_min[idx]);
+                        const emoji = wmoCodes[code] || '☁️';
+                        const d = new Date(dateStr);
+                        const dayName = ['일','월','화','수','목','금','토'][d.getDay()];
+                        
+                        container.innerHTML += `
+                            <div class="weather-item bg-slate-50 p-2 rounded-xl border border-slate-200 text-center shadow-sm min-w-[65px] lg:min-w-0">
+                                <div class="text-[10px] text-slate-500 font-bold mb-1">${d.getMonth()+1}/${d.getDate()}(${dayName})</div>
+                                <div class="text-2xl mb-1">${emoji}</div>
+                                <div class="text-xs font-bold text-slate-700">${max}° <span class="text-slate-400 font-normal">${min}°</span></div>
+                            </div>
+                        `;
+                    });
+                }).catch(() => { 
+                    document.getElementById(containerId).innerHTML = '<div class="text-xs text-slate-400 p-2">날씨 정보를 불러올 수 없습니다.</div>'; 
+                });
+        };
+
+        // 방콕, 파타야 좌표
+        fetchWeather(13.75, 100.50, 'weather-bkk'); 
+        fetchWeather(12.92, 100.87, 'weather-pty'); 
+        
+        let krwPerThb = 40; // Default approx
+        fetch('https://open.er-api.com/v6/latest/THB')
+            .then(res => res.json())
+            .then(data => {
+                krwPerThb = data.rates.KRW * 1.015; // 1.5% 송금 수수료 반영
+                document.getElementById('exchange-rate').textContent = krwPerThb.toFixed(2) + ' 원';
+                updateCalculator();
+
+                const items = [
+                    { name: '스타벅스 아메리카노 (Tall)', thb: 120, icon: '☕' },
+                    { name: '현지 식당 창(Chang) 맥주 1병', thb: 80, icon: '🍺' },
+                    { name: '현지 로컬 발마사지 (1시간)', thb: 300, icon: '💆' },
+                    { name: '편의점 생수 (500ml)', thb: 10, icon: '💧' },
+                    { name: '방콕 시내 택시 기본요금', thb: 35, icon: '🚕' }
+                ];
+                
+                const pCont = document.getElementById('price-container');
+                pCont.innerHTML = '';
+                items.forEach(item => {
+                    const krwPrice = Math.round(item.thb * krwPerThb);
+                    pCont.innerHTML += `
+                        <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl">${item.icon}</span>
+                                <span class="font-bold text-sm text-slate-700">${item.name}</span>
+                            </div>
+                            <div class="text-right">
+                                <div class="font-black text-amber-500 text-sm">${item.thb} THB</div>
+                                <div class="text-[10px] text-slate-400 font-medium">약 ${krwPrice.toLocaleString()}원</div>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+
+        function updateCalculator() {
+            const thbVal = Number(document.getElementById('thb-input').value) || 0;
+            const krwVal = Math.round(thbVal * krwPerThb);
+            document.getElementById('exchange-calc').textContent = krwVal.toLocaleString() + ' 원';
+        }
+
+        // --- 3. 단일 모달 생존 회화 함수 ---
+        function showPhrase(emoji, kr, local, pron) {
+            document.getElementById('modal-emoji').textContent = emoji;
+            document.getElementById('modal-kr').textContent = kr;
+            document.getElementById('modal-local').textContent = local;
+            document.getElementById('modal-pron').textContent = `"${pron}"`;
+            document.getElementById('phrase-modal').style.display = 'flex';
+        }
+        function closePhrase() { document.getElementById('phrase-modal').style.display = 'none'; }
+
+        // --- 4. 탭 전환 기능 ---
+        function openTab(evt, tabId){
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active','bg-[#004098]','text-white','border-[#004098]','shadow-md');
+                btn.classList.add('bg-white','text-slate-500','border-slate-200');
+            });
+            document.getElementById(tabId)?.classList.remove('hidden');
+            if(evt) {
+                evt.currentTarget.classList.add('active','bg-[#004098]','text-white','border-[#004098]','shadow-md');
+                evt.currentTarget.classList.remove('bg-white','text-slate-500','border-slate-200');
+            }
+        }
+
+        // --- 5. 지도 5원칙 적용 (애니메이션 및 최적화) ---
+        let map;
+        let layerGroup;
+        
+        const spots = {
+            icn: { coords: [37.4602, 126.4407], name: "인천 국제공항", icon: "🛫" },
+            bkk: { coords: [13.6900, 100.7501], name: "방콕 수완나품 공항", icon: "🛬" },
+            muangboran: { coords: [13.5393, 100.6230], name: "므앙보란", icon: "🏛️" },
+            asiatique: { coords: [13.7042, 100.5032], name: "아시아티크 야시장", icon: "🎡" },
+            grandfourwings: { coords: [13.7592, 100.6433], name: "방콕 그랜드포윙 (숙소)", icon: "🏨" },
+            grandpalace: { coords: [13.7500, 100.4913], name: "방콕 왕궁 & 에메랄드 사원", icon: "🕌" },
+            floatingmarket: { coords: [12.8680, 100.9048], name: "파타야 플로팅 마켓", icon: "🛶" },
+            wyndham: { coords: [12.9300, 100.8800], name: "파타야 윈덤 (숙소)", icon: "🏨" },
+            yacht: { coords: [12.8335, 100.9056], name: "럭셔리 단독 요트 호핑", icon: "🛥️" },
+            nongnooch: { coords: [12.7661, 100.9334], name: "농눅빌리지", icon: "🐘" },
+            alcazar: { coords: [12.9431, 100.8887], name: "알카자 쇼", icon: "💃" },
+            khaochichan: { coords: [12.7648, 100.9560], name: "황금절벽사원", icon: "⛰️" },
+            dinnercruise: { coords: [13.7268, 100.5106], name: "선상 디너 크루즈", icon: "🌉" }
+        };
+
+        const routes = {
+            all: { 
+                points: ['icn', 'bkk', 'muangboran', 'asiatique', 'grandfourwings', 'grandpalace', 'floatingmarket', 'wyndham', 'yacht', 'nongnooch', 'alcazar', 'khaochichan', 'dinnercruise'],
+                lines: [
+                    { latlngs: [spots.icn.coords, spots.bkk.coords], color: '#ef4444' }, 
+                    { latlngs: [spots.bkk.coords, spots.muangboran.coords], color: '#ef4444' },
+                    { latlngs: [spots.muangboran.coords, spots.asiatique.coords], color: '#ef4444' },
+                    { latlngs: [spots.asiatique.coords, spots.grandfourwings.coords], color: '#ef4444' }, 
+                    { latlngs: [spots.grandfourwings.coords, spots.grandpalace.coords], color: '#10b981' },
+                    { latlngs: [spots.grandpalace.coords, spots.floatingmarket.coords], color: '#10b981' },
+                    { latlngs: [spots.floatingmarket.coords, spots.wyndham.coords], color: '#10b981' }, 
+                    { latlngs: [spots.wyndham.coords, spots.yacht.coords], color: '#3b82f6' },
+                    { latlngs: [spots.yacht.coords, spots.nongnooch.coords], color: '#3b82f6' },
+                    { latlngs: [spots.nongnooch.coords, spots.alcazar.coords], color: '#3b82f6' },
+                    { latlngs: [spots.alcazar.coords, spots.wyndham.coords], color: '#3b82f6' },
+                    { latlngs: [spots.wyndham.coords, spots.khaochichan.coords], color: '#f59e0b' },
+                    { latlngs: [spots.khaochichan.coords, spots.dinnercruise.coords], color: '#f59e0b' },
+                    { latlngs: [spots.dinnercruise.coords, spots.bkk.coords], color: '#f59e0b' },
+                    { latlngs: [spots.bkk.coords, spots.icn.coords], color: '#8b5cf6' }
+                ]
+            },
+            day1: { 
+                points: ['icn', 'bkk', 'muangboran', 'asiatique', 'grandfourwings'], 
+                lines: [
+                    { latlngs: [spots.icn.coords, spots.bkk.coords], color: '#ef4444' },
+                    { latlngs: [spots.bkk.coords, spots.muangboran.coords], color: '#ef4444' },
+                    { latlngs: [spots.muangboran.coords, spots.asiatique.coords], color: '#ef4444' },
+                    { latlngs: [spots.asiatique.coords, spots.grandfourwings.coords], color: '#ef4444' }
+                ] 
+            },
+            day2: { 
+                points: ['grandfourwings', 'grandpalace', 'floatingmarket', 'wyndham'], 
+                lines: [
+                    { latlngs: [spots.grandfourwings.coords, spots.grandpalace.coords], color: '#10b981' },
+                    { latlngs: [spots.grandpalace.coords, spots.floatingmarket.coords], color: '#10b981' },
+                    { latlngs: [spots.floatingmarket.coords, spots.wyndham.coords], color: '#10b981' }
+                ] 
+            },
+            day3: { 
+                points: ['wyndham', 'yacht', 'nongnooch', 'alcazar'], 
+                lines: [
+                    { latlngs: [spots.wyndham.coords, spots.yacht.coords], color: '#3b82f6' },
+                    { latlngs: [spots.yacht.coords, spots.nongnooch.coords], color: '#3b82f6' },
+                    { latlngs: [spots.nongnooch.coords, spots.alcazar.coords], color: '#3b82f6' },
+                    { latlngs: [spots.alcazar.coords, spots.wyndham.coords], color: '#3b82f6' }
+                ] 
+            },
+            day4: { 
+                points: ['wyndham', 'khaochichan', 'dinnercruise', 'bkk', 'icn'], 
+                lines: [
+                    { latlngs: [spots.wyndham.coords, spots.khaochichan.coords], color: '#f59e0b' },
+                    { latlngs: [spots.khaochichan.coords, spots.dinnercruise.coords], color: '#f59e0b' },
+                    { latlngs: [spots.dinnercruise.coords, spots.bkk.coords], color: '#f59e0b' },
+                    { latlngs: [spots.bkk.coords, spots.icn.coords], color: '#8b5cf6' }
+                ] 
+            }
+        };
+
+        function drawMap(routeKey) {
+            if (!map || !layerGroup) return;
+            layerGroup.clearLayers(); // 5원칙 4. 탭전환 시 clearLayers 필수
+            
+            const routeData = routes[routeKey];
+            let currentBounds = L.latLngBounds();
+
+            routeData.points.forEach((key, index) => {
+                const spot = spots[key];
+                if(spot) {
+                    // 5원칙 1. CSS 인라인 애니메이션
+                    const icon = L.divIcon({
+                        className: '',
+                        html: `<div style="font-size:26px; animation: popIn 0.5s forwards; animation-delay: ${index * 0.4}s; transform: scale(0); opacity: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.3);">${spot.icon}</div>`,
+                        iconSize: [30, 30], iconAnchor: [15, 15]
+                    });
+                    const marker = L.marker(spot.coords, {icon: icon}).addTo(layerGroup);
+                    // 5원칙 5. hover 툴팁 지정
+                    marker.bindTooltip(spot.name, {direction: 'top', offset: [0, -10]});
+                    currentBounds.extend(spot.coords);
+                }
+            });
+
+            if(routeData.points.length > 0) {
+                map.fitBounds(currentBounds, { padding: [70, 70], maxZoom: 10 });
+                // 5원칙 2. 안정화 timeout
+                setTimeout(() => { 
+                    map.invalidateSize();
+                    
+                    // 5원칙 3. 라인 렌더링 및 애니메이션 
+                    routeData.lines.forEach((lineDef) => {
+                        const polyline = L.polyline(lineDef.latlngs, { color: lineDef.color, weight: 4, opacity: 0.8 }).addTo(layerGroup);
+                        const path = polyline.getElement();
+                        if (path) {
+                            const length = path.getTotalLength();
+                            path.style.transition = 'none';
+                            path.style.strokeDasharray = length + ' ' + length;
+                            path.style.strokeDashoffset = length;
+                            path.getBoundingClientRect(); // 강제 리플로우
+                            path.style.transition = 'stroke-dashoffset 2s ease-in-out';
+                            path.style.strokeDashoffset = '0';
+                        }
+                    });
+                }, 300);
+            }
+        }
+
+        function changeMapRoute(dayKey) {
+            document.querySelectorAll('.map-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-slate-800', 'text-white', 'shadow-md');
+                btn.classList.add('bg-white', 'text-slate-600');
+            });
+            const clickedBtn = document.querySelector(`.map-btn[onclick="changeMapRoute('${dayKey}')"]`);
+            if(clickedBtn){
+                clickedBtn.classList.add('active', 'bg-slate-800', 'text-white', 'shadow-md');
+                clickedBtn.classList.remove('bg-white', 'text-slate-600');
+            }
+            drawMap(dayKey);
+        }
+
+        function initMap(){
+            if(window.L && !map) {
+                map = L.map('map', { scrollWheelZoom: false });
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                    attribution: '&copy; OpenStreetMap', maxZoom: 18
+                }).addTo(map);
+                layerGroup = L.layerGroup().addTo(map);
+                drawMap('all');
+            }
+        }
+
+        const mapObserver = new IntersectionObserver((entries)=>{
+            if(entries[0].isIntersecting) { initMap(); mapObserver.disconnect(); }
+        }, { threshold: 0.1 });
+        mapObserver.observe(document.getElementById('map-section'));
+
+        // --- 6. 준비물 체크리스트 & 메모장 기능 ---
+        const checkItems = [
+            '여권 (만료일 6개월 이상 필수 확인)', 
+            '태국 디지털 입국카드(TDAC) 사전 등록 및 캡처 (2025.5.1 시행)', 
+            '항공권 E-Ticket 및 행사 일정표', 
+            '여름용 시원한 복장 및 수영복(요트 투어 시 필요)',
+            '에어컨 대비용 얇은 긴팔 가디건 및 바람막이',
+            '왕궁 입장용 복장: 민소매/반바지 절대 금지 (긴바지 또는 긴치마 필수)',
+            '자외선 차단제, 선글라스, 양산 및 모자', 
+            '개인 상비약 (지사제, 소화제, 멀미약 등)'
+        ];
+        
+        const CHECK_KEY = 'tourmaker_bkkpty_1201_checklist';
+        const savedCheck = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}');
+        const cCont = document.getElementById('checklist-container');
+        
+        checkItems.forEach((item, idx) => {
+            const isChecked = savedCheck[`chk_${idx}`] ? 'checked' : '';
+            cCont.innerHTML += `
+                <label class="flex items-center gap-3 bg-white px-4 py-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-blue-50 transition">
+                    <input type="checkbox" id="chk_${idx}" ${isChecked} class="w-5 h-5 text-blue-600 rounded border-slate-300 focus:ring-blue-500" onchange="saveChecklist()">
+                    <span class="text-slate-700 text-sm font-medium break-keep leading-tight">${item}</span>
+                </label>
+            `;
+        });
+
+        function saveChecklist() {
+            const currentCheck = {};
+            checkItems.forEach((_, idx) => {
+                currentCheck[`chk_${idx}`] = document.getElementById(`chk_${idx}`).checked;
+            });
+            localStorage.setItem(CHECK_KEY, JSON.stringify(currentCheck));
+        }
+
+        const MEMO_KEY = 'tourmaker_bkkpty_1201_memo';
+        const memoEl = document.getElementById('travel-memo');
+        memoEl.value = localStorage.getItem(MEMO_KEY) || '';
+        
+        memoEl.addEventListener('input', () => {
+            localStorage.setItem(MEMO_KEY, memoEl.value);
+        });
+
+        function clearMemo() {
+            if(confirm("메모하신 내용을 모두 지우시겠습니까?")) {
+                memoEl.value = '';
+                localStorage.removeItem(MEMO_KEY);
+            }
+        }
+
+        // --- 7. 공유하기 기능 ---
+        function shareLink(){
+            if (navigator.share) {
+                navigator.share({ title: '[초대장] 방콕 파타야 5일 프리미엄 단독투어', text: '맞춤 일정표와 필수 현지 정보를 확인하세요.', url: window.location.href }).catch(()=>{});
+            } else {
+                navigator.clipboard?.writeText(window.location.href).then(()=>alert('일정표 주소가 복사되었습니다.'));
+            }
+        }
+    </script>
+</body>
+</html>
